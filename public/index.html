@@ -20,6 +20,31 @@ button{border:0;border-radius:14px;padding:14px 18px;font-weight:700;font-size:1
 .chatlog{height:300px;overflow:auto;border:1px solid #f2e1e7;border-radius:14px;padding:12px;background:#fffafd;display:flex;flex-direction:column;gap:9px}.bubble{max-width:82%;padding:10px 12px;border-radius:15px;background:#f7e9ef;font-size:14px;line-height:1.55;overflow-wrap:anywhere}.bubble.self{align-self:flex-end;background:#e9a9bf;color:#fff}.bubble.peer{align-self:flex-start}.compose{display:flex;gap:8px;margin-top:10px}.compose input{min-width:0}.compose button{padding:0 16px}
 .row{display:flex;gap:8px}.row button{flex:1}.small{font-size:11px;color:#9b8790}footer{text-align:center;color:#b59aa6;font-size:11px;padding:18px}
 a{color:#a85c7a}
+ .chat-head {
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  background: #fff4f8;
+  border: 1px solid #f3dce5;
+  border-radius: 14px;
+}
+
+.chat-name {
+  font-size: 16px;
+  font-weight: 800;
+  color: #a84e72;
+}
+
+.chat-oshi {
+  font-size: 12px;
+  color: #927d86;
+  margin-top: 4px;
+}
+
+.typing {
+  font-size: 12px;
+  color: #a45c78;
+  padding: 8px 4px;
+}
 </style>
 </head>
 <body>
@@ -39,7 +64,14 @@ a{color:#a85c7a}
 <section id="chat" class="hidden">
  <div class="panel">
   <div class="status" id="status">接続しています…</div>
+  <div class="chat-head">
+  <div class="chat-name" id="peerName">お相手</div>
+  <div class="chat-oshi" id="peerOshi"></div>
+</div> 
   <div class="chatlog" id="chatlog" aria-live="polite"></div>
+  <div id="typing" class="typing hidden">
+  相手が入力中…
+</div>
   <div class="compose"><input id="message" maxlength="500" placeholder="メッセージを入力…" disabled><button class="primary" id="send" disabled>送信</button></div>
   <div class="row"><button class="secondary" id="next">次の人へ</button><button class="secondary" id="leave">終了する</button></div>
   <button class="secondary full" id="report">この相手を通報</button>
@@ -52,6 +84,7 @@ a{color:#a85c7a}
 <script>
 const $=id=>document.getElementById(id);
 let socket=null,matched=false,reported=false;
+let typingTimer=null;
 function show(which){['home','chat','done'].forEach(id=>$(id).classList.toggle('hidden',id!==which))}
 function status(text){$('status').textContent=text}
 function addBubble(text,kind){const b=document.createElement('div');b.className='bubble '+kind;b.textContent=text;$('chatlog').appendChild(b);$('chatlog').scrollTop=$('chatlog').scrollHeight}
@@ -60,11 +93,33 @@ function send(type,extra={}){if(socket&&socket.readyState===WebSocket.OPEN)socke
 function connect(){
  const scheme=location.protocol==='https:'?'wss:':'ws:';
  socket=new WebSocket(`${scheme}//${location.host}/ws`);
- socket.onopen=()=>{send('join');status('お相手を探しています…')};
+ socket.onopen=()=>{
+  send('join',{
+    name:$('nickname').value.trim() || '匿名',
+    favoriteActor:$('oshi').value.trim()
+  });
+  status('お相手を探しています…');
+};
  socket.onmessage=e=>{
   let d;try{d=JSON.parse(e.data)}catch{return}
   if(d.type==='searching')status('お相手を探しています… このままお待ちください');
-  if(d.type==='matched'){reported=false;enableChat(true);status('マッチングしました！楽しくお話ししてね ♡');addBubble('お相手とつながりました！まずは挨拶してみよう♡','peer')}
+  if(d.type==='matched'){
+  reported=false;
+  enableChat(true);
+
+  $('peerName').textContent=d.peer?.name || '匿名';
+  $('peerOshi').textContent=d.peer?.favoriteActor
+    ? '♡ 推し：'+d.peer.favoriteActor
+    : '♡ 好きな俳優：未登録';
+
+  $('typing').classList.add('hidden');
+
+  status('マッチングしました！楽しくお話ししてね ♡');
+  addBubble('お相手とつながりました！まずは挨拶してみよう♡','peer');
+}
+if(d.type==='typing'){
+  $('typing').classList.toggle('hidden',!d.isTyping);
+}
   if(d.type==='message')addBubble(d.text,d.from==='self'?'self':'peer');
   if(d.type==='ended'){enableChat(false);status('相手が退出しました。次の人を探すか終了できます。')}
   if(d.type==='left'){enableChat(false);show('done')}
@@ -76,7 +131,20 @@ function connect(){
 }
 $('start').onclick=()=>{show('chat');$('chatlog').innerHTML='';connect()};
 $('send').onclick=()=>{const text=$('message').value.trim();if(!text)return;send('message',{text});$('message').value=''};
-$('message').addEventListener('keydown',e=>{if(e.key==='Enter')$('send').click()});
+$('message').addEventListener('input',()=>{
+  if(!matched)return;
+
+  send('typing',{isTyping:$('message').value.length>0});
+
+  clearTimeout(typingTimer);
+  typingTimer=setTimeout(()=>{
+    send('typing',{isTyping:false});
+  },1000);
+});
+
+$('message').addEventListener('keydown',e=>{
+  if(e.key==='Enter')$('send').click();
+});
 $('next').onclick=()=>{if(!socket||socket.readyState!==WebSocket.OPEN)return;enableChat(false);$('chatlog').innerHTML='';send('next');status('次のお相手を探しています…')};
 $('leave').onclick=()=>{send('leave');if(socket)socket.close();enableChat(false);show('done')};
 $('back').onclick=()=>show('home');
