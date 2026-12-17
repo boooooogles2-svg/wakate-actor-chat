@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff4f8">
+<meta name="description" content="若手俳優好き同士で気軽におしゃべり。推しが違っても大歓迎の匿名ランダムチャット。">
+<title>#若手俳優好きと繋がりたい</title>
+<style>
+:root{--pink:#df8eaa;--deep:#a84e72;--pale:#fff2f7;--ink:#493640;--muted:#927d86}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#fff8fb,#fff 55%,#fff3f8);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;color:var(--ink);min-height:100vh}
+header{padding:25px 16px 20px;text-align:center;background:#fff7fa;border-bottom:1px solid #f8e3eb}
+.logo{font-size:clamp(22px,6vw,32px);font-weight:800;letter-spacing:-.04em;color:var(--deep)}.sub{font-size:11px;letter-spacing:.18em;color:#bd8a9e;margin-top:5px}
+main{max-width:520px;margin:0 auto;padding:22px 16px 42px}.hero{text-align:center;padding:22px 10px 18px}.sparkle{font-size:28px;color:#e8a9bf}.hero h1{font-size:25px;line-height:1.5;margin:8px 0;color:#9f536f}.hero p{font-size:13px;line-height:1.9;color:var(--muted);margin:0}
+.panel{background:#fff;border:1px solid #f3dce5;border-radius:22px;padding:20px;box-shadow:0 8px 30px #b96f8a12;margin:14px 0}
+label{display:block;font-size:12px;font-weight:700;color:#8e6676;margin:12px 0 6px}input,textarea,select{width:100%;border:1px solid #ead5de;border-radius:12px;padding:13px;font-size:15px;background:#fff;color:var(--ink);outline:none}input:focus,textarea:focus{border-color:var(--pink)}
+button{border:0;border-radius:14px;padding:14px 18px;font-weight:700;font-size:14px;cursor:pointer;transition:.15s}button:disabled{opacity:.45;cursor:not-allowed}.primary{background:linear-gradient(100deg,#e7a2ba,#d982a3);color:white;box-shadow:0 5px 14px #d982a344}.secondary{background:#fff3f7;color:#a85c7a;border:1px solid #f0d4df}.full{width:100%;margin-top:12px}.note{font-size:11px;color:#a38d96;line-height:1.7;text-align:center;margin:12px 0}
+.pills{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.pill{font-size:11px;padding:7px 10px;background:#fff3f7;border-radius:99px;color:#a96781}
+.hidden{display:none!important}.status{text-align:center;padding:12px;background:#fff5f8;border-radius:13px;color:#a45c78;font-size:13px;margin-bottom:12px}
+.chatlog{height:300px;overflow:auto;border:1px solid #f2e1e7;border-radius:14px;padding:12px;background:#fffafd;display:flex;flex-direction:column;gap:9px}.bubble{max-width:82%;padding:10px 12px;border-radius:15px;background:#f7e9ef;font-size:14px;line-height:1.55;overflow-wrap:anywhere}.bubble.self{align-self:flex-end;background:#e9a9bf;color:#fff}.bubble.peer{align-self:flex-start}.compose{display:flex;gap:8px;margin-top:10px}.compose input{min-width:0}.compose button{padding:0 16px}
+.row{display:flex;gap:8px}.row button{flex:1}.small{font-size:11px;color:#9b8790}footer{text-align:center;color:#b59aa6;font-size:11px;padding:18px}
+a{color:#a85c7a}
+</style>
+</head>
+<body>
+<header><div class="logo">#若手俳優好きと繋がりたい</div><div class="sub">ACTOR FAN COMMUNITY ♡</div></header>
+<main>
+<section id="home">
+ <div class="hero"><div class="sparkle">♡ ✧ ♡</div><h1>俳優オタク、集合♡</h1><p>推しが違っても大歓迎！<br>若手俳優が好きな人同士で、気軽におしゃべりしよう。</p></div>
+ <div class="panel">
+  <label for="nickname">ニックネーム（空欄なら匿名）</label><input id="nickname" maxlength="20" placeholder="名無し">
+  <label for="oshi">好きな俳優・推し（任意）</label><input id="oshi" maxlength="40" placeholder="例：藤本洸大">
+  <label for="work">好きな作品（任意）</label><input id="work" maxlength="60" placeholder="ドラマ・映画・舞台など">
+  <button class="primary full" id="start">♡ ランダムマッチング開始 ♡</button>
+  <div class="pills"><span class="pill">登録なし</span><span class="pill">匿名OK</span><span class="pill">同担・他担OK</span><span class="pill">1対1チャット</span></div>
+ </div>
+ <p class="note">個人情報やSNSアカウントは、最初から送らないようにしましょう。<br>不快な相手はいつでも退出・通報できます。</p>
+</section>
+<section id="chat" class="hidden">
+ <div class="panel">
+  <div class="status" id="status">接続しています…</div>
+  <div class="chatlog" id="chatlog" aria-live="polite"></div>
+  <div class="compose"><input id="message" maxlength="500" placeholder="メッセージを入力…" disabled><button class="primary" id="send" disabled>送信</button></div>
+  <div class="row"><button class="secondary" id="next">次の人へ</button><button class="secondary" id="leave">終了する</button></div>
+  <button class="secondary full" id="report">この相手を通報</button>
+  <p class="note">チャット内容や個人情報の取り扱いには注意してください。</p>
+ </div>
+</section>
+<section id="done" class="hidden"><div class="panel" style="text-align:center"><h2>チャットを終了しました</h2><p class="small">またいつでも遊びに来てね♡</p><button class="primary full" id="back">トップに戻る</button></div></section>
+</main>
+<footer>© #若手俳優好きと繋がりたい ♡</footer>
+<script>
+const $=id=>document.getElementById(id);
+let socket=null,matched=false,reported=false;
+function show(which){['home','chat','done'].forEach(id=>$(id).classList.toggle('hidden',id!==which))}
+function status(text){$('status').textContent=text}
+function addBubble(text,kind){const b=document.createElement('div');b.className='bubble '+kind;b.textContent=text;$('chatlog').appendChild(b);$('chatlog').scrollTop=$('chatlog').scrollHeight}
+function enableChat(on){matched=on;$('message').disabled=!on;$('send').disabled=!on}
+function send(type,extra={}){if(socket&&socket.readyState===WebSocket.OPEN)socket.send(JSON.stringify({type,...extra}))}
+function connect(){
+ const scheme=location.protocol==='https:'?'wss:':'ws:';
+ socket=new WebSocket(`${scheme}//${location.host}/ws`);
+ socket.onopen=()=>{send('join');status('お相手を探しています…')};
+ socket.onmessage=e=>{
+  let d;try{d=JSON.parse(e.data)}catch{return}
+  if(d.type==='searching')status('お相手を探しています… このままお待ちください');
+  if(d.type==='matched'){reported=false;enableChat(true);status('マッチングしました！楽しくお話ししてね ♡');addBubble('お相手とつながりました！まずは挨拶してみよう♡','peer')}
+  if(d.type==='message')addBubble(d.text,d.from==='self'?'self':'peer');
+  if(d.type==='ended'){enableChat(false);status('相手が退出しました。次の人を探すか終了できます。')}
+  if(d.type==='left'){enableChat(false);show('done')}
+  if(d.type==='reported'){alert('通報を受け付けました。ご協力ありがとうございます。')}
+  if(d.type==='error')status(d.message);
+ };
+ socket.onclose=()=>{enableChat(false);if(!$('chat').classList.contains('hidden'))status('接続が切れました。トップに戻って再接続してください。')};
+ socket.onerror=()=>status('通信エラーが発生しました。時間をおいて再度お試しください。');
+}
+$('start').onclick=()=>{show('chat');$('chatlog').innerHTML='';connect()};
+$('send').onclick=()=>{const text=$('message').value.trim();if(!text)return;send('message',{text});$('message').value=''};
+$('message').addEventListener('keydown',e=>{if(e.key==='Enter')$('send').click()});
+$('next').onclick=()=>{if(!socket||socket.readyState!==WebSocket.OPEN)return;enableChat(false);$('chatlog').innerHTML='';send('next');status('次のお相手を探しています…')};
+$('leave').onclick=()=>{send('leave');if(socket)socket.close();enableChat(false);show('done')};
+$('back').onclick=()=>show('home');
+$('report').onclick=()=>{if(!matched)return alert('通報できる相手がいません');const reason=prompt('通報理由を入力してください（例：嫌がらせ、不適切な内容）');if(reason){send('report',{reason});send('next');enableChat(false);status('通報を送信しました。次のお相手を探しています…')}};
+</script>
+</body></html>
