@@ -55,14 +55,22 @@ export class Matchmaker extends DurableObject {
     }
 
     const state = ws.deserializeAttachment() || {};
-    if (data.type === "join") {
-      if (state.status === "paired") return;
-      state.status = "queued";
-      state.peerId = null;
-      ws.serializeAttachment(state);
-      this.tryMatch(ws);
-      return;
-    }
+    
+if (data.type === "join") {
+  if (state.status === "paired") return;
+
+  state.status = "queued";
+  state.peerId = null;
+
+  // プロフィール情報を保存
+  state.name = String(data.name || "匿名").slice(0, 30);
+  state.favoriteActor = String(data.favoriteActor || "").slice(0, 50);
+
+  ws.serializeAttachment(state);
+  this.tryMatch(ws);
+  return;
+}
+
 
     if (data.type === "next") {
       this.endPair(ws, "next");
@@ -84,6 +92,19 @@ export class Matchmaker extends DurableObject {
       this.send(ws, { type: "left" });
       return;
     }
+
+if (data.type === "typing") {
+  if (state.status !== "paired" || !state.peerId) return;
+
+  const peer = this.socketById(state.peerId);
+  if (peer) {
+    this.send(peer, {
+      type: "typing",
+      isTyping: Boolean(data.isTyping),
+    });
+  }
+  return;
+}
 
     if (data.type === "message") {
       const text = String(data.text || "").trim();
@@ -132,8 +153,25 @@ export class Matchmaker extends DurableObject {
     ws.serializeAttachment(own);
     peer.serializeAttachment(other);
     const matchId = crypto.randomUUID();
-    this.send(ws, { type: "matched", matchId });
-    this.send(peer, { type: "matched", matchId });
+    
+this.send(ws, {
+  type: "matched",
+  matchId,
+  peer: {
+    name: other.name || "匿名",
+    favoriteActor: other.favoriteActor || "",
+  },
+});
+
+this.send(peer, {
+  type: "matched",
+  matchId,
+  peer: {
+    name: own.name || "匿名",
+    favoriteActor: own.favoriteActor || "",
+  },
+});
+
   }
 
   endPair(ws, reason) {
