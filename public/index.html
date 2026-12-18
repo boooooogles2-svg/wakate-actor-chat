@@ -45,6 +45,20 @@ a{color:#a85c7a}
   color: #a45c78;
   padding: 8px 4px;
 }
+ .chat-top {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 8px;
+}
+
+.leave-top {
+  padding: 7px 12px;
+  font-size: 11px;
+  color: #a45c78;
+  background: #fff3f7;
+  border: 1px solid #f0d4df;
+  border-radius: 20px;
+}
 </style>
 </head>
 <body>
@@ -63,7 +77,10 @@ a{color:#a85c7a}
 </section>
 <section id="chat" class="hidden">
  <div class="panel">
-  <div class="status" id="status">接続しています…</div>
+  <div class="chat-top">
+  <button class="leave-top" id="leave">終了する ×</button>
+</div>
+<div class="status" id="status">接続しています…</div>
   <div class="chat-head">
   <div class="chat-name" id="peerName">お相手</div>
   <div class="chat-oshi" id="peerOshi"></div>
@@ -73,7 +90,9 @@ a{color:#a85c7a}
   相手が入力中…
 </div>
   <div class="compose"><input id="message" maxlength="500" placeholder="メッセージを入力…" disabled><button class="primary" id="send" disabled>送信</button></div>
-  <div class="row"><button class="secondary" id="next">次の人へ</button><button class="secondary" id="leave">終了する</button></div>
+<div class="row">
+  <button class="secondary" id="next">次の人へ</button>
+</div>
   <button class="secondary full" id="report">この相手を通報</button>
   <p class="note">チャット内容や個人情報の取り扱いには注意してください。</p>
  </div>
