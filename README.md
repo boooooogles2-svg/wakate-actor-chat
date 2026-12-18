@@ -1,6 +1,6 @@
 # #若手俳優好きと繋がりたい — 公開用スターター
 
-Cloudflare Workers + Durable Objects を使った、匿名1対1ランダムチャットのスターターです。
+Cloudflare Workers + Durable Objects を使った匿名1対1ランダムチャットのスターターです。
 フロント画面、待機キュー、マッチング、WebSocketチャット、次の人へ、簡易通報を含みます。
 
 ## 公開前に必ず行うこと
