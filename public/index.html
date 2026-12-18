@@ -164,8 +164,26 @@ if(d.type==='typing'){
   if(d.type==='reported'){alert('通報を受け付けました。ご協力ありがとうございます。')}
   if(d.type==='error')status(d.message);
  };
- socket.onclose=()=>{enableChat(false);if(!$('chat').classList.contains('hidden'))status('接続が切れました。トップに戻って再接続してください。')};
- socket.onerror=()=>status('通信エラーが発生しました。時間をおいて再度お試しください。');
+ socket.onclose=(event)=>{
+  enableChat(false);
+  console.log('WebSocket close:', {
+    code: event.code,
+    reason: event.reason,
+    wasClean: event.wasClean
+  });
+
+  if(!$('chat').classList.contains('hidden')){
+    status(
+      '接続が切れました。（コード：' +
+      event.code + '）'
+    );
+  }
+};
+
+socket.onerror=(event)=>{
+  console.error('WebSocket error:', event);
+  status('通信エラーが発生しました。');
+};
 }
 $('start').onclick=()=>{show('chat');$('chatlog').innerHTML='';connect()};
 $('send').onclick=()=>{const text=$('message').value.trim();if(!text)return;send('message',{text});$('message').value=''};
